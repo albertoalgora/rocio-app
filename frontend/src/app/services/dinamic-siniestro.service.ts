@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 import {
   FiltrosDinamicSiniestro,
   FiltrosDinamicSiniestroActivos,
@@ -10,7 +11,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class DinamicSiniestroService {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/dinamic-siniestro';
+  private readonly base = `${environment.apiUrl}/dinamic-siniestro`;
 
   obtenerFiltros(): Observable<FiltrosDinamicSiniestro> {
     return this.http.get<FiltrosDinamicSiniestro>(`${this.base}/filtros`);

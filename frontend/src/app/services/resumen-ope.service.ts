@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 import {
   FiltrosResumenOpe,
   FiltrosResumenOpeActivos,
@@ -10,7 +11,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class ResumenOpeService {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/resumen-ope';
+  private readonly base = `${environment.apiUrl}/resumen-ope`;
 
   obtenerFiltros(): Observable<FiltrosResumenOpe> {
     return this.http.get<FiltrosResumenOpe>(`${this.base}/filtros`);
