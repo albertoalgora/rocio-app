@@ -1,0 +1,43 @@
+# ── Maven / Spring Boot ───────────────────────────────────────────
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+*.ear
+!backend/mvnw
+!backend/mvnw.cmd
+
+# ── Angular ───────────────────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/cache/
+frontend/*.js.map
+
+# ── Python ────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+
+# ── Logs ──────────────────────────────────────────────────────────
+logs/
+*.log
+
+# ── IDE / OS ──────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# ── Datos / Excel ─────────────────────────────────────────────────
+*.xlsx
+*.xls
+*.csv
+resultado_analisis.txt
+analizar_excel.py
+Rocio.txt

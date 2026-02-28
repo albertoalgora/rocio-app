@@ -1,0 +1,206 @@
+<!-- ─── Barra de retorno ────────────────────────────────────────────────────── -->
+<div class="back-bar">
+  <a routerLink="/dashboard" mat-button>
+    <mat-icon>arrow_back</mat-icon> Dashboard
+  </a>
+</div>
+
+<!-- ─── Cabecera ────────────────────────────────────────────────────────────── -->
+<mat-card class="cruce-header-card">
+  <mat-card-header>
+    <mat-card-title>
+      <mat-icon>compare_arrows</mat-icon>
+      Cruce con fichero operaciones finalizadas
+    </mat-card-title>
+    <mat-card-subtitle>
+      Equivalente a la hoja Excel "Cruce con fichero ope finalizad" —
+      los campos <strong>Nº Operaciones</strong> y <strong>¿Facturado?</strong>
+      se calculan dinámicamente desde <code>FACTURACION_GAB_LISTADO</code>
+    </mat-card-subtitle>
+  </mat-card-header>
+</mat-card>
+
+<!-- ─── Combos de filtro ────────────────────────────────────────────────────── -->
+<mat-card class="filtros-card">
+  <mat-card-content>
+    <div class="filtros-grid">
+
+      <!-- GTL OP -->
+      <mat-form-field appearance="outline">
+        <mat-label>GTL OP</mat-label>
+        <mat-select [ngModel]="filtroGtlOp()" (ngModelChange)="filtroGtlOp.set($event); filtrosCambiados()">
+          <mat-option value="">— Todos —</mat-option>
+          @for (v of filtrosDisponibles().gtlOp; track v) {
+            <mat-option [value]="v">{{ v }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <!-- AÑO MES -->
+      <mat-form-field appearance="outline">
+        <mat-label>Año-Mes</mat-label>
+        <mat-select [ngModel]="filtroAnoMes()" (ngModelChange)="filtroAnoMes.set($event); filtrosCambiados()">
+          <mat-option value="">— Todos —</mat-option>
+          @for (v of filtrosDisponibles().anoMes; track v) {
+            <mat-option [value]="v">{{ v }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <!-- TIPO EMISOR -->
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo Emisor</mat-label>
+        <mat-select [ngModel]="filtroTipoEmisor()" (ngModelChange)="filtroTipoEmisor.set($event); filtrosCambiados()">
+          <mat-option value="">— Todos —</mat-option>
+          @for (v of filtrosDisponibles().tipoEmisor; track v) {
+            <mat-option [value]="v">{{ v }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <!-- TIPO USUFIN -->
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo Usufin</mat-label>
+        <mat-select [ngModel]="filtroTipoUsufin()" (ngModelChange)="filtroTipoUsufin.set($event); filtrosCambiados()">
+          <mat-option value="">— Todos —</mat-option>
+          @for (v of filtrosDisponibles().tipoUsufin; track v) {
+            <mat-option [value]="v">{{ v }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+    </div>
+
+    <!-- Chips de filtros activos -->
+    @if (filtrosActivos().length > 0) {
+      <div class="chips-row">
+        <span class="chips-label">Filtros activos:</span>
+        <mat-chip-set>
+          @for (chip of filtrosActivos(); track chip.campo) {
+            <mat-chip (removed)="quitarFiltro(chip.campo)">
+              {{ chip.label }}
+              <button matChipRemove><mat-icon>cancel</mat-icon></button>
+            </mat-chip>
+          }
+        </mat-chip-set>
+        <button mat-button color="warn" (click)="limpiarFiltros()">
+          <mat-icon>clear_all</mat-icon> Limpiar
+        </button>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>
+
+<!-- ─── Tabla de datos ──────────────────────────────────────────────────────── -->
+<mat-card class="tabla-card">
+  <mat-card-content>
+
+    <!-- Contador de resultados -->
+    <div class="tabla-header">
+      <span class="total-label">
+        Total: <strong>{{ totalElementos() | number }}</strong> registros
+      </span>
+      @if (cargando()) {
+        <mat-spinner diameter="24" />
+      }
+    </div>
+
+    <!-- Error -->
+    @if (error()) {
+      <div class="error-msg">
+        <mat-icon>error</mat-icon> {{ error() }}
+      </div>
+    }
+
+    <!-- Tabla -->
+    <div class="table-wrapper">
+      <table mat-table [dataSource]="filas()">
+
+        <!-- REF EXPEDIENTE (A) -->
+        <ng-container matColumnDef="refstro">
+          <th mat-header-cell *matHeaderCellDef>REF EXPEDIENTE</th>
+          <td mat-cell *matCellDef="let row">{{ row.refstro }}</td>
+        </ng-container>
+
+        <!-- GTL OP (B) -->
+        <ng-container matColumnDef="gtlOp">
+          <th mat-header-cell *matHeaderCellDef>GTL OP</th>
+          <td mat-cell *matCellDef="let row">{{ row.gtlOp }}</td>
+        </ng-container>
+
+        <!-- FECHA (C) -->
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef>FECHA</th>
+          <td mat-cell *matCellDef="let row">{{ row.fecha }}</td>
+        </ng-container>
+
+        <!-- AÑO APERTURA (D) -->
+        <ng-container matColumnDef="anoApertura">
+          <th mat-header-cell *matHeaderCellDef>AÑO AP.</th>
+          <td mat-cell *matCellDef="let row" class="num-cell">{{ row.anoApertura }}</td>
+        </ng-container>
+
+        <!-- Nº OPERACIONES (E) ← COUNTIF Excel -->
+        <ng-container matColumnDef="cantidadOperaciones">
+          <th mat-header-cell *matHeaderCellDef
+              matTooltip="Excel: COUNTIF(A:A, refstro) — total de operaciones del mismo expediente">
+            Nº OPS <mat-icon class="info-icon">info</mat-icon>
+          </th>
+          <td mat-cell *matCellDef="let row" class="num-cell badge-cell">
+            <span class="badge badge-blue">{{ row.cantidadOperaciones }}</span>
+          </td>
+        </ng-container>
+
+        <!-- ¿FACTURADO? (F) ← VLOOKUP → Resumen facturado = SUM(FACTURACION) -->
+        <ng-container matColumnDef="sumaFacturacion">
+          <th mat-header-cell *matHeaderCellDef
+              matTooltip="Excel: VLOOKUP → 'Resumen facturado por siniestro' = SUM(FACTURACION) del expediente">
+            ¿FACTURADO? <mat-icon class="info-icon">info</mat-icon>
+          </th>
+          <td mat-cell *matCellDef="let row" class="num-cell"
+              [class.facturado-si]="row.sumaFacturacion > 0"
+              [class.facturado-no]="row.sumaFacturacion === 0 || row.sumaFacturacion == null">
+            {{ row.sumaFacturacion | number }}
+          </td>
+        </ng-container>
+
+        <!-- Nº OPERACIÓN (G) ← VLOOKUP col N = campo n -->
+        <ng-container matColumnDef="numeroOperacion">
+          <th mat-header-cell *matHeaderCellDef
+              matTooltip="Excel: VLOOKUP FACTURACION_GAB_LISTADO col N = campo 'n' (número de operación)">
+            Nº OP. <mat-icon class="info-icon">info</mat-icon>
+          </th>
+          <td mat-cell *matCellDef="let row" class="num-cell">{{ row.numeroOperacion }}</td>
+        </ng-container>
+
+        <!-- AÑO FECHA OP (H) ← YEAR(FECHA) -->
+        <ng-container matColumnDef="anoFechaOperacion">
+          <th mat-header-cell *matHeaderCellDef>AÑO OP.</th>
+          <td mat-cell *matCellDef="let row" class="num-cell">{{ row.anoFechaOperacion }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas;" class="fila-datos"></tr>
+
+        <!-- Sin datos -->
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell sin-datos" [attr.colspan]="columnas.length">
+            @if (cargando()) { Cargando datos… }
+            @else { No hay registros con los filtros seleccionados }
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Paginador -->
+    <mat-paginator
+      [length]="totalElementos()"
+      [pageSize]="tamanioPagina()"
+      [pageIndex]="paginaActual()"
+      [pageSizeOptions]="[25, 50, 100, 200]"
+      (page)="paginaCambiada($event)"
+      showFirstLastButtons>
+    </mat-paginator>
+
+  </mat-card-content>
+</mat-card>

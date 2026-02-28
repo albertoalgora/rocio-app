@@ -1,0 +1,121 @@
+<!-- ─── Retorno ─────────────────────────────────────────────────────────────── -->
+<div class="back-bar">
+  <a routerLink="/dashboard" mat-stroked-button color="primary">
+    <mat-icon>arrow_back</mat-icon>Dashboard
+  </a>
+</div>
+
+<!-- ─── Cabecera ──────────────────────────────────────────────────────────────── -->
+<mat-card class="header-card">
+  <mat-card-header>
+    <mat-card-title><mat-icon>receipt_long</mat-icon> Resumen Facturado por Siniestro</mat-card-title>
+    <mat-card-subtitle>
+      Equivale a la hoja <code>Resumen facturado por siniestro</code> del Excel.
+      Agrupa <strong>FACTURACION_GAB_LISTADO</strong> por REF EXPEDIENTE → <code>SUM(FACTURACION)</code>
+    </mat-card-subtitle>
+  </mat-card-header>
+</mat-card>
+
+<!-- ─── Filtros ───────────────────────────────────────────────────────────────── -->
+<mat-card class="filtros-card">
+  <mat-card-content>
+    <div class="filtros-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>GTL OP</mat-label>
+        <mat-select [ngModel]="filtroGtlOp()" (ngModelChange)="filtroGtlOp.set($event); filtrosCambiados()">
+          <mat-option value="">— Todas —</mat-option>
+          @for (v of filtrosDisponibles().gtlOp; track v) { <mat-option [value]="v">{{ v }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>GTL 1OP</mat-label>
+        <mat-select [ngModel]="filtroGtl1Op()" (ngModelChange)="filtroGtl1Op.set($event); filtrosCambiados()">
+          <mat-option value="">— Todas —</mat-option>
+          @for (v of filtrosDisponibles().gtl1Op; track v) { <mat-option [value]="v">{{ v }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Año-Mes</mat-label>
+        <mat-select [ngModel]="filtroAnoMes()" (ngModelChange)="filtroAnoMes.set($event); filtrosCambiados()">
+          <mat-option value="">— Todos —</mat-option>
+          @for (v of filtrosDisponibles().anoMes; track v) { <mat-option [value]="v">{{ v }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>GTL (código gestor)</mat-label>
+        <mat-select [ngModel]="filtroGtl()" (ngModelChange)="filtroGtl.set($event); filtrosCambiados()">
+          <mat-option value="">— Todos —</mat-option>
+          @for (v of filtrosDisponibles().gtl; track v) { <mat-option [value]="v">{{ v }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (filtrosActivos().length > 0) {
+      <div class="chips-row">
+        <span class="chips-label">Activos:</span>
+        <mat-chip-set>
+          @for (chip of filtrosActivos(); track chip.campo) {
+            <mat-chip (removed)="quitarFiltro(chip.campo)">
+              {{ chip.label }}<button matChipRemove><mat-icon>cancel</mat-icon></button>
+            </mat-chip>
+          }
+        </mat-chip-set>
+        <button mat-button color="warn" (click)="limpiarFiltros()">Limpiar todo</button>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>
+
+@if (cargando()) { <div class="spinner-wrap"><mat-spinner diameter="40"></mat-spinner></div> }
+@if (error()) { <div class="error-msg"><mat-icon>error_outline</mat-icon>{{ error() }}</div> }
+
+<!-- ─── Tabla ─────────────────────────────────────────────────────────────────── -->
+@if (!cargando()) {
+  <mat-card class="tabla-card">
+    <mat-card-content>
+      <div class="tabla-header">
+        <span class="total-label">{{ totalElementos() | number }} siniestros</span>
+      </div>
+
+      <div class="table-wrapper">
+        <table mat-table [dataSource]="filas()" class="mat-elevation-z1">
+
+          <ng-container matColumnDef="refExpediente">
+            <th mat-header-cell *matHeaderCellDef>REF EXPEDIENTE</th>
+            <td mat-cell *matCellDef="let row"><strong>{{ row.refExpediente ?? '—' }}</strong></td>
+          </ng-container>
+
+          <ng-container matColumnDef="sumaFacturacion">
+            <th mat-header-cell *matHeaderCellDef>SUMA FACTURACIÓN (€)</th>
+            <td mat-cell *matCellDef="let row" class="num-cell"
+                [class.fact-positivo]="(row.sumaFacturacion ?? 0) > 0"
+                [class.fact-cero]="(row.sumaFacturacion ?? 0) === 0">
+              {{ (row.sumaFacturacion ?? 0) | number:'1.0-0' }}
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnas; sticky: true"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnas;" class="fila-datos"></tr>
+
+          @if (filas().length === 0) {
+            <tr class="mat-row">
+              <td colspan="2" class="sin-datos">No hay datos para los filtros seleccionados</td>
+            </tr>
+          }
+        </table>
+      </div>
+
+      <mat-paginator
+        [length]="totalElementos()"
+        [pageSize]="tamanioPagina()"
+        [pageIndex]="paginaActual()"
+        [pageSizeOptions]="[25, 50, 100, 200]"
+        (page)="paginaCambiada($event)"
+        showFirstLastButtons>
+      </mat-paginator>
+    </mat-card-content>
+  </mat-card>
+}

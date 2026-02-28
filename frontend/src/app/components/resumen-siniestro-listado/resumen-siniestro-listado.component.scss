@@ -1,0 +1,28 @@
+.back-bar { margin-bottom: 12px; }
+.header-card { margin-bottom: 16px; mat-card-title { display: flex; align-items: center; gap: 8px; } }
+
+.filtros-card {
+  margin-bottom: 16px;
+  .filtros-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  mat-form-field { width: 100%; }
+  .chips-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chips-label { font-size: .85rem; color: rgba(0,0,0,.54); }
+}
+
+.spinner-wrap { display: flex; justify-content: center; padding: 24px; }
+.error-msg { display: flex; align-items: center; gap: 8px; color: #c62828; padding: 12px; background: #ffebee; border-radius: 4px; margin-bottom: 12px; }
+
+.tabla-card {
+  .tabla-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .total-label { font-size: .9rem; color: rgba(0,0,0,.6); }
+  .table-wrapper { overflow-x: auto; max-height: 520px; overflow-y: auto; border: 1px solid rgba(0,0,0,.08); border-radius: 4px; }
+  table { width: 100%; min-width: 500px; }
+  th.mat-header-cell { background: #4a148c; color: white; font-weight: 600; padding: 0 14px; }
+  td.mat-cell { padding: 0 14px; font-size: .83rem; }
+  .num-cell { text-align: right; }
+  .fact-positivo { color: #2e7d32; font-weight: 600; }
+  .fact-cero { color: rgba(0,0,0,.4); }
+  .fila-datos:nth-child(even) td { background: #fafafa; }
+  .fila-datos:hover td { background: #f3e5f5 !important; }
+  .sin-datos { text-align: center; padding: 32px; color: rgba(0,0,0,.4); }
+}

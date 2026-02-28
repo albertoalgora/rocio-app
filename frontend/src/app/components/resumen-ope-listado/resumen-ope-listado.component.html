@@ -1,0 +1,157 @@
+<!-- ─── Retorno ─────────────────────────────────────────────────────────────── -->
+<div class="back-bar">
+  <a routerLink="/dashboard" mat-stroked-button color="primary">
+    <mat-icon>arrow_back</mat-icon>
+    Dashboard
+  </a>
+</div>
+
+<!-- ─── Cabecera ──────────────────────────────────────────────────────────────── -->
+<mat-card class="header-card">
+  <mat-card-header>
+    <mat-card-title>
+      <mat-icon>bar_chart</mat-icon>
+      Resumen Facturado — Operaciones Finalizadas
+    </mat-card-title>
+    <mat-card-subtitle>
+      Equivale a la hoja <code>Análisis cruce fichero Alex</code> del Excel.
+      Agrupa <strong>FACTURACION_GAB_LISTADO</strong> por año de apertura.
+    </mat-card-subtitle>
+  </mat-card-header>
+</mat-card>
+
+<!-- ─── Filtros ───────────────────────────────────────────────────────────────── -->
+<mat-card class="filtros-card">
+  <mat-card-content>
+    <div class="filtros-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>GTL OP</mat-label>
+        <mat-select [ngModel]="filtroGtlOp()" (ngModelChange)="filtroGtlOp.set($event); filtrosCambiados()">
+          <mat-option value="">— Todas —</mat-option>
+          @for (v of filtrosDisponibles().gtlOp; track v) {
+            <mat-option [value]="v">{{ v }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Año-Mes</mat-label>
+        <mat-select [ngModel]="filtroAnoMes()" (ngModelChange)="filtroAnoMes.set($event); filtrosCambiados()">
+          <mat-option value="">— Todos —</mat-option>
+          @for (v of filtrosDisponibles().anoMes; track v) {
+            <mat-option [value]="v">{{ v }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo Emisor</mat-label>
+        <mat-select [ngModel]="filtroTipoEmisor()" (ngModelChange)="filtroTipoEmisor.set($event); filtrosCambiados()">
+          <mat-option value="">— Todos —</mat-option>
+          @for (v of filtrosDisponibles().tipoEmisor; track v) {
+            <mat-option [value]="v">{{ v }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo Usufin</mat-label>
+        <mat-select [ngModel]="filtroTipoUsufin()" (ngModelChange)="filtroTipoUsufin.set($event); filtrosCambiados()">
+          <mat-option value="">— Todos —</mat-option>
+          @for (v of filtrosDisponibles().tipoUsufin; track v) {
+            <mat-option [value]="v">{{ v }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (filtrosActivos().length > 0) {
+      <div class="chips-row">
+        <span class="chips-label">Activos:</span>
+        <mat-chip-set>
+          @for (chip of filtrosActivos(); track chip.campo) {
+            <mat-chip (removed)="quitarFiltro(chip.campo)">
+              {{ chip.label }}
+              <button matChipRemove><mat-icon>cancel</mat-icon></button>
+            </mat-chip>
+          }
+        </mat-chip-set>
+        <button mat-button color="warn" (click)="limpiarFiltros()">Limpiar todo</button>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>
+
+<!-- ─── Spinner ──────────────────────────────────────────────────────────────── -->
+@if (cargando()) {
+  <div class="spinner-wrap"><mat-spinner diameter="40"></mat-spinner></div>
+}
+
+<!-- ─── Error ────────────────────────────────────────────────────────────────── -->
+@if (error()) {
+  <div class="error-msg">
+    <mat-icon>error_outline</mat-icon>
+    {{ error() }}
+  </div>
+}
+
+<!-- ─── Tabla ─────────────────────────────────────────────────────────────────── -->
+@if (!cargando()) {
+  <mat-card class="tabla-card">
+    <mat-card-content>
+      <div class="tabla-header">
+        <span class="total-label">
+          {{ filas().length }} años · {{ totalOps() | number }} operaciones · {{ totalFact() | number }} € facturado
+        </span>
+      </div>
+
+      <div class="table-wrapper">
+        <table mat-table [dataSource]="filas()" class="mat-elevation-z1">
+
+          <!-- Año Apertura -->
+          <ng-container matColumnDef="anoApertura">
+            <th mat-header-cell *matHeaderCellDef>AÑO APERTURA</th>
+            <td mat-cell *matCellDef="let row" class="year-cell">
+              <strong>{{ row.anoApertura ?? '—' }}</strong>
+            </td>
+            <td mat-footer-cell *matFooterCellDef><strong>TOTAL</strong></td>
+          </ng-container>
+
+          <!-- Total Operaciones -->
+          <ng-container matColumnDef="totalOperaciones">
+            <th mat-header-cell *matHeaderCellDef>TOTAL OPERACIONES</th>
+            <td mat-cell *matCellDef="let row" class="num-cell">
+              <span class="badge badge-blue">{{ row.totalOperaciones | number }}</span>
+            </td>
+            <td mat-footer-cell *matFooterCellDef class="num-cell">
+              <strong>{{ totalOps() | number }}</strong>
+            </td>
+          </ng-container>
+
+          <!-- Suma Facturación -->
+          <ng-container matColumnDef="sumaFacturacion">
+            <th mat-header-cell *matHeaderCellDef>SUMA FACTURACIÓN (€)</th>
+            <td mat-cell *matCellDef="let row" class="num-cell"
+                [class.fact-positivo]="(row.sumaFacturacion ?? 0) > 0"
+                [class.fact-cero]="(row.sumaFacturacion ?? 0) === 0">
+              {{ (row.sumaFacturacion ?? 0) | number:'1.0-0' }}
+            </td>
+            <td mat-footer-cell *matFooterCellDef class="num-cell">
+              <strong>{{ totalFact() | number:'1.0-0' }}</strong>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnas; sticky: true"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnas;" class="fila-datos"></tr>
+          <tr mat-footer-row *matFooterRowDef="columnas; sticky: true" class="fila-footer"></tr>
+
+          @if (filas().length === 0) {
+            <tr class="mat-row">
+              <td colspan="3" class="sin-datos">No hay datos para los filtros seleccionados</td>
+            </tr>
+          }
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+}

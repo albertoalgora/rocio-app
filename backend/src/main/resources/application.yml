@@ -1,0 +1,14 @@
+server:
+  port: 8080
+
+turso:
+  url: ${TURSO_DATABASE_URL:https://gaballiance-albertoalgora.aws-eu-west-1.turso.io}
+  auth-token: ${TURSO_AUTH_TOKEN:eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3NzIzMDcyNDUsImlkIjoiMDE5Y2E1YjQtNzAwMS03NzY1LTk0ZGUtODE4ZDdlMGRkMjJjIiwicmlkIjoiYjI2MDU2NTUtZGRlMi00MjU1LWJiMTYtYWVkM2Q1NGJiZjlkIn0.T9yJgYKRyBu_Dhoar0dB4urdkMzeQLGQ061x110rFh3EXy4y1MxBgNNKON3VxAN5f-ivFSZhDz3VOvSCc3LpDg}
+
+spring:
+  application:
+    name: rocio-backend
+
+logging:
+  level:
+    com.rocio: DEBUG
