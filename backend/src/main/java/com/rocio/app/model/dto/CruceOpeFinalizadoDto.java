@@ -25,12 +25,12 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class CruceOpeFinalizadoDto {
 
-    private String  refstro;               // A — REF EXPEDIENTE
-    private String  gtlOp;                 // B — GTL OP
-    private String  fecha;                 // C — FALTAOP (ISO: YYYY-MM-DD)
-    private Integer anoApertura;           // D — AÑO APERTURA (YEAR de FALTAOP)
-    private Long    cantidadOperaciones;   // E — COUNTIF → COUNT(*) OVER (PARTITION BY refstro)
-    private Long    sumaFacturacion;       // F — ¿facturado? → SUM(FACTURACION) OVER (PARTITION BY refstro)
-    private Integer numeroOperacion;       // G — numero operación → campo n
-    private Integer anoFechaOperacion;     // H — YEAR(FALTAOP)
+    private String  refstro;     // A — REF EXPEDIENTE
+    private String  gtlOp;       // B — GTL OP
+    private String  fecha;       // C — FALTAOP (ISO: YYYY-MM-DD)
+    private Integer anoApertura; // D — AÑO APERTURA (YEAR de FALTAOP)
+
+    /** Total de filas con los filtros activos. Uso interno para el paginador; no se expone en la API. */
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private Long totalRows;
 }

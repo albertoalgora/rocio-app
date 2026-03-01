@@ -94,11 +94,8 @@ public class CruceOpeFinalizadoRepository {
                     refstro,
                     GTL_OP  AS gtlOp,
                     FALTAOP AS fecha,
-                    CAST(SUBSTR(FALTAOP, 1, 4) AS INTEGER)          AS anoApertura,
-                    COUNT(*) OVER (PARTITION BY refstro)             AS cantidadOperaciones,
-                    SUM(FACTURACION) OVER (PARTITION BY refstro)     AS sumaFacturacion,
-                    CAST(n AS INTEGER)                               AS numeroOperacion,
-                    CAST(SUBSTR(FALTAOP, 1, 4) AS INTEGER)          AS anoFechaOperacion
+                    CAST(SUBSTR(FALTAOP, 1, 4) AS INTEGER) AS anoApertura,
+                    COUNT(*) OVER ()                       AS totalRows
                 FROM FacturacionGabListado
                 WHERE 1=1
                 """);
@@ -124,14 +121,11 @@ public class CruceOpeFinalizadoRepository {
             for (int i = 0; i < cols.size(); i++) {
                 String val = row.get(i).getValue();
                 switch (cols.get(i)) {
-                    case "refstro"              -> dto.setRefstro(val);
-                    case "gtlOp"                -> dto.setGtlOp(val);
-                    case "fecha"                -> dto.setFecha(val != null && val.length() >= 10 ? val.substring(0, 10) : val);
-                    case "anoApertura"          -> dto.setAnoApertura(parseIntSafe(val));
-                    case "cantidadOperaciones"  -> dto.setCantidadOperaciones(parseLongSafe(val));
-                    case "sumaFacturacion"      -> dto.setSumaFacturacion(parseLongSafe(val));
-                    case "numeroOperacion"      -> dto.setNumeroOperacion(parseIntSafe(val));
-                    case "anoFechaOperacion"    -> dto.setAnoFechaOperacion(parseIntSafe(val));
+                    case "refstro"    -> dto.setRefstro(val);
+                    case "gtlOp"      -> dto.setGtlOp(val);
+                    case "fecha"      -> dto.setFecha(val != null && val.length() >= 10 ? val.substring(0, 10) : val);
+                    case "anoApertura"-> dto.setAnoApertura(parseIntSafe(val));
+                    case "totalRows"  -> dto.setTotalRows(parseLongSafe(val));
                 }
             }
             lista.add(dto);

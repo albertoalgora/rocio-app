@@ -12,7 +12,7 @@ export const routes: Routes = [
       import('./components/dashboard/dashboard.component').then(m => m.DashboardComponent)
   },
   {
-    path: 'cruce',
+    path: 'datos-perse',
     loadComponent: () =>
       import('./components/cruce-listado/cruce-listado.component').then(m => m.CruceListadoComponent)
   },

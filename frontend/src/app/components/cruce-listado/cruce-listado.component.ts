@@ -48,27 +48,19 @@ export class CruceListadoComponent implements OnInit {
   cargando       = signal<boolean>(false);
   error          = signal<string | null>(null);
 
-  // ─── Columnas de la tabla (equivalentes a cols A-H del Excel) ─────────────
+  // ─── Columnas de la tabla ───────────────────────────────────────────────────────
   readonly columnas: string[] = [
     'refstro',
     'gtlOp',
     'fecha',
-    'anoApertura',
-    'cantidadOperaciones',
-    'sumaFacturacion',
-    'numeroOperacion',
-    'anoFechaOperacion'
+    'anoApertura'
   ];
 
   readonly etiquetasColumna: Record<string, string> = {
-    refstro:             'REF EXPEDIENTE',
-    gtlOp:               'GTL OP',
-    fecha:               'FECHA',
-    anoApertura:         'AÑO APERTURA',
-    cantidadOperaciones: 'Nº OPERACIONES',
-    sumaFacturacion:     '¿FACTURADO?',
-    numeroOperacion:     'Nº OPERACIÓN',
-    anoFechaOperacion:   'AÑO FECHA OP.'
+    refstro:     'REF EXPEDIENTE',
+    gtlOp:       'GTL OP',
+    fecha:       'FECHA',
+    anoApertura: 'AÑO APERTURA'
   };
 
   // ─── Filtros activos como chips ───────────────────────────────────────────

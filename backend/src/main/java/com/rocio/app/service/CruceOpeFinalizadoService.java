@@ -22,8 +22,9 @@ public class CruceOpeFinalizadoService {
             String gtlOp, String anoMes, String tipoEmisor, String tipoUsufin,
             int page, int size) {
 
-        long total   = repository.contarCruce(gtlOp, anoMes, tipoEmisor, tipoUsufin);
+        // Una sola llamada a Turso: COUNT(*) OVER () viene embebido en la query de datos
         var  content = repository.buscarCruce(gtlOp, anoMes, tipoEmisor, tipoUsufin, page, size);
+        long total   = content.isEmpty() ? 0L : (content.get(0).getTotalRows() != null ? content.get(0).getTotalRows() : 0L);
         long pages   = size > 0 ? (long) Math.ceil((double) total / size) : 0L;
 
         return PaginaCruceDto.builder()

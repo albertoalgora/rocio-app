@@ -7,7 +7,7 @@ import { FiltrosCruce, FiltrosCruceActivos, PaginaCruce } from '../models/cruce.
 @Injectable({ providedIn: 'root' })
 export class CruceService {
   private readonly http = inject(HttpClient);
-  private readonly base = `${environment.apiUrl}/cruce`;
+  private readonly base = `${environment.apiUrl}/datos-perse`;
 
   /** Valores disponibles para los combos de filtro */
   obtenerFiltros(): Observable<FiltrosCruce> {
